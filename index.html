@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Networking Exam</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg:       #010F1E;
+    --surface:  #021832;
+    --card:     #042548;
+    --border:   #0C3D6E;
+    --hover:    #0C3060;
+    --accent:   #1A6FBF;
+    --bright:   #378ADD;
+    --glow:     #5CA0E8;
+    --text:     #E6F1FB;
+    --muted:    #85B7EB;
+    --dim:      #4A7BAA;
+    --red-card: #1A0505;
+    --red-bord: #5C1515;
+    --red-acc:  #C03030;
+    --red-txt:  #F09595;
+    --grn-card: #031A08;
+    --grn-bord: #174D10;
+    --grn-acc:  #2E8B22;
+    --grn-txt:  #7EC86A;
+    --white:    #ffffff;
+    --font: 'DM Sans', sans-serif;
+    --mono: 'DM Mono', monospace;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    min-height: 100vh;
+    display: flex; align-items: flex-start; justify-content: center;
+    padding: 2rem 1rem;
+    color: var(--text);
+  }
+  .app { width: 100%; max-width: 680px; }
+
+  /* ─── HEADER ─── */
+  .app-header { display: flex; align-items: center; gap: 12px; margin-bottom: 1.5rem; }
+  .app-logo {
+    width: 40px; height: 40px; background: var(--card);
+    border: 1px solid var(--border); border-radius: 10px;
+    display: flex; align-items: center; justify-content: center; font-size: 18px;
+  }
+  .app-title { font-size: 16px; font-weight: 600; color: var(--text); }
+  .app-sub   { font-size: 12px; color: var(--muted); margin-top: 1px; }
+
+  /* ─── SCREENS ─── */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* ─── LOGIN ─── */
+  .login-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px; overflow: hidden;
+  }
+  .login-hero {
+    background: var(--card);
+    padding: 2.5rem 2rem; text-align: center;
+    position: relative; overflow: hidden;
+    border-bottom: 1px solid var(--border);
+  }
+  .login-hero::before {
+    content: ''; position: absolute; top: -60px; right: -60px;
+    width: 200px; height: 200px; border-radius: 50%;
+    background: var(--accent); opacity: 0.18;
+  }
+  .login-hero::after {
+    content: ''; position: absolute; bottom: -40px; left: -40px;
+    width: 140px; height: 140px; border-radius: 50%;
+    background: var(--bright); opacity: 0.12;
+  }
+  .login-hero h1 { font-size: 26px; font-weight: 600; color: var(--text); position: relative; z-index:1; }
+  .login-hero p  { font-size: 13px; color: var(--muted); margin-top: 6px; position: relative; z-index:1; }
+  .login-body { padding: 2rem; }
+  .field { margin-bottom: 1.25rem; }
+  .field label { display: block; font-size: 12px; font-weight: 500; color: var(--muted); margin-bottom: 6px; letter-spacing: 0.3px; }
+  .field input {
+    width: 100%; padding: 11px 14px;
+    border: 1.5px solid var(--border); border-radius: 10px;
+    font-family: var(--font); font-size: 14px;
+    color: var(--text); background: var(--card); outline: none;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .field input:focus { border-color: var(--bright); background: var(--hover); }
+  .exam-info { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 1.5rem; }
+  .info-pill { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 10px 8px; text-align: center; }
+  .info-pill .val { font-size: 18px; font-weight: 600; color: var(--bright); }
+  .info-pill .lbl { font-size: 10px; color: var(--dim); margin-top: 2px; }
+  .btn-start {
+    width: 100%; padding: 14px;
+    background: var(--accent); color: var(--white);
+    border: none; border-radius: 12px;
+    font-family: var(--font); font-size: 15px; font-weight: 600;
+    cursor: pointer; transition: background 0.2s, transform 0.1s;
+  }
+  .btn-start:hover  { background: var(--bright); }
+  .btn-start:active { transform: scale(0.98); }
+
+  /* ─── EXAM ─── */
+  .exam-topbar {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; padding: 14px 20px;
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 1.25rem;
+  }
+  .exam-student { font-size: 13px; color: var(--muted); }
+  .exam-student strong { display: block; font-size: 15px; color: var(--text); font-weight: 500; }
+  .timer {
+    font-family: var(--mono); font-size: 22px; font-weight: 500;
+    color: var(--text); background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 6px 16px; border-radius: 10px;
+  }
+  .timer.warning { color: #FAC775; border-color: #7A5800; }
+  .timer.danger  { color: var(--red-txt); border-color: var(--red-bord); animation: pulse 1s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+  .progress-header { display: flex; justify-content: space-between; font-size: 12px; color: var(--dim); margin-bottom: 6px; }
+  .progress-track  { height: 6px; background: var(--surface); border-radius: 4px; overflow: hidden; margin-bottom: 1.25rem; }
+  .progress-bar    { height: 100%; background: var(--accent); border-radius: 4px; transition: width 0.4s ease; }
+  .question-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 1.75rem; margin-bottom: 1.25rem;
+  }
+  .q-number { font-size: 11px; font-weight: 500; color: var(--dim); letter-spacing: 0.5px; margin-bottom: 8px; }
+  .q-text   { font-size: 15px; line-height: 1.65; color: var(--text); margin-bottom: 1.25rem; }
+  .options  { display: flex; flex-direction: column; gap: 8px; }
+  .option {
+    display: flex; align-items: center; gap: 12px;
+    padding: 11px 14px; border: 1.5px solid var(--border);
+    border-radius: 10px; cursor: pointer; transition: all 0.18s;
+    font-size: 14px; color: var(--text); background: var(--card);
+    user-select: none;
+  }
+  .option:hover    { border-color: var(--bright); background: var(--hover); }
+  .option.selected { border-color: var(--bright); background: var(--hover); color: var(--text); }
+  .option-letter {
+    width: 26px; height: 26px; flex-shrink: 0; border-radius: 6px;
+    border: 1.5px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 600; color: var(--dim); transition: all 0.18s;
+  }
+  .option.selected .option-letter { background: var(--accent); border-color: var(--accent); color: var(--white); }
+  .nav-row { display: flex; gap: 10px; }
+  .nav-row button {
+    flex: 1; padding: 12px; border-radius: 10px;
+    border: 1.5px solid var(--border);
+    font-family: var(--font); font-size: 14px; font-weight: 500;
+    cursor: pointer; transition: all 0.18s;
+  }
+  .btn-prev { background: var(--surface); color: var(--muted); }
+  .btn-prev:hover { background: var(--hover); color: var(--text); }
+  .btn-next { background: var(--accent); color: var(--white); border-color: var(--accent); }
+  .btn-next:hover  { background: var(--bright); border-color: var(--bright); }
+  .btn-next:active { transform: scale(0.98); }
+  .question-dots { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 1rem; }
+  .q-dot {
+    width: 30px; height: 30px; border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 500; cursor: pointer;
+    border: 1.5px solid var(--border); color: var(--dim); background: var(--card);
+    transition: all 0.15s;
+  }
+  .q-dot.answered { background: var(--accent); border-color: var(--accent); color: var(--white); }
+  .q-dot.current  { border-color: var(--bright); color: var(--bright); }
+
+  /* ─── RESULT ─── */
+  .result-hero {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 20px; padding: 2.5rem 2rem;
+    text-align: center; color: var(--text);
+    position: relative; overflow: hidden; margin-bottom: 1.25rem;
+  }
+  .result-hero::before {
+    content: ''; position: absolute; top: -60px; right: -60px;
+    width: 200px; height: 200px; border-radius: 50%;
+    background: var(--accent); opacity: 0.15;
+  }
+  .result-hero::after {
+    content: ''; position: absolute; bottom: -50px; left: -50px;
+    width: 160px; height: 160px; border-radius: 50%;
+    background: var(--bright); opacity: 0.10;
+  }
+  .r-icon   { font-size: 48px; position: relative; margin-bottom: 6px; }
+  .r-name   { font-size: 13px; color: var(--muted); position: relative; margin-bottom: 4px; }
+  .r-score  { font-size: 60px; font-weight: 600; position: relative; line-height: 1; margin: 6px 0; color: var(--text); }
+  .r-label  { font-size: 12px; color: var(--dim); position: relative; }
+  .r-grade  {
+    display: inline-block; background: var(--accent);
+    color: var(--white); padding: 4px 22px;
+    border-radius: 99px; font-size: 14px; font-weight: 500;
+    margin-top: 12px; position: relative;
+  }
+  .r-date   { font-size: 11px; color: var(--dim); margin-top: 8px; position: relative; }
+  .r-progress-track {
+    height: 8px; background: var(--surface); border-radius: 6px;
+    overflow: hidden; margin-top: 20px; position: relative;
+  }
+  .r-progress-fill { height: 100%; border-radius: 6px; background: var(--bright); width: 0%; transition: width 1.2s ease; }
+  .stats-row {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 1.25rem;
+  }
+  .stat-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 16px 10px; text-align: center;
+  }
+  .stat-val { font-size: 26px; font-weight: 600; color: var(--bright); }
+  .stat-lbl { font-size: 11px; color: var(--dim); margin-top: 2px; }
+  .section-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 1.25rem 1.5rem; margin-bottom: 1.25rem;
+  }
+  .section-hd { font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 1rem; }
+  .a-item { margin-bottom: 14px; }
+  .a-item:last-child { margin-bottom: 0; }
+  .a-top { display: flex; justify-content: space-between; margin-bottom: 5px; }
+  .a-name  { font-size: 13px; color: var(--text); }
+  .a-score { font-size: 13px; font-weight: 500; color: var(--bright); }
+  .a-track { height: 7px; background: var(--card); border-radius: 4px; overflow: hidden; }
+  .a-fill  { height: 100%; border-radius: 4px; background: var(--accent); width: 0%; transition: width 1.2s ease; }
+  .answers-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 1.25rem 1.5rem; margin-bottom: 1.25rem; }
+  .answers-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(38px,1fr)); gap: 6px; margin-top: 1rem; }
+  .ans-dot {
+    height: 38px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 500;
+  }
+  .ans-dot.correct { background: var(--grn-card); color: var(--grn-txt); border: 1.5px solid var(--grn-bord); }
+  .ans-dot.wrong   { background: var(--red-card); color: var(--red-txt); border: 1.5px solid var(--red-bord); }
+  .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .btn-action {
+    padding: 13px; border-radius: 12px; border: 1px solid var(--border);
+    font-family: var(--font); font-size: 14px; font-weight: 500;
+    cursor: pointer; transition: all 0.18s;
+  }
+  .btn-action:active { transform: scale(0.98); }
+  .btn-action.primary   { background: var(--accent); color: var(--white); border-color: var(--accent); }
+  .btn-action.primary:hover   { background: var(--bright); border-color: var(--bright); }
+  .btn-action.secondary { background: var(--card); color: var(--muted); }
+  .btn-action.secondary:hover { background: var(--hover); color: var(--text); }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="app-header">
+    <div class="app-logo">📝</div>
+    <div>
+      <div class="app-title">NetExam</div>
+      <div class="app-sub">Computer Networks Examination</div>
+    </div>
+  </div>
+
+  <!-- ── LOGIN SCREEN ── -->
+  <div class="screen active" id="loginScreen">
+    <div class="login-card">
+      <div class="login-hero">
+        <h1>Computer Networks Exam</h1>
+        <p>Enter your details to begin the exam</p>
+      </div>
+      <div class="login-body">
+        <div class="field">
+          <label>Full Name</label>
+          <input type="text" id="nameInput" placeholder="e.g. Ahmed Mohamed" />
+        </div>
+        <div class="field">
+          <label>Student ID</label>
+          <input type="text" id="idInput" placeholder="e.g. 20240001" />
+        </div>
+        <div class="exam-info">
+          <div class="info-pill"><div class="val">50</div><div class="lbl">Questions</div></div>
+          <div class="info-pill"><div class="val">60</div><div class="lbl">Minutes</div></div>
+          <div class="info-pill"><div class="val">50%</div><div class="lbl">Pass Mark</div></div>
+        </div>
+        <button class="btn-start" onclick="startExam()">Start Exam →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── EXAM SCREEN ── -->
+  <div class="screen" id="examScreen">
+    <div class="exam-topbar">
+      <div class="exam-student">
+        <strong id="examStudentName">—</strong>
+        Computer Networks
+      </div>
+      <div class="timer" id="timer">60:00</div>
+    </div>
+    <div class="progress-header">
+      <span id="progressLabel">Question 1 of 50</span>
+      <span id="answeredLabel">0 answered</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-bar" id="progressBar" style="width:2%"></div>
+    </div>
+    <div class="question-card">
+      <div class="q-number" id="qNumber">QUESTION 1</div>
+      <div class="q-text" id="qText">Loading question…</div>
+      <div class="options" id="optionsContainer"></div>
+    </div>
+    <div class="nav-row">
+      <button class="btn-prev" onclick="prevQuestion()">← Previous</button>
+      <button class="btn-next" id="nextBtn" onclick="nextOrSubmit()">Next →</button>
+    </div>
+    <div class="question-dots" id="questionDots"></div>
+  </div>
+
+  <!-- ── RESULT SCREEN ── -->
+  <div class="screen" id="resultScreen">
+    <div class="result-hero" id="resultHero">
+      <div class="r-icon" id="rIcon">🎉</div>
+      <div class="r-name" id="rName">Student</div>
+      <div class="r-score" id="rScore">0/50</div>
+      <div class="r-label">Final Score</div>
+      <div class="r-grade" id="rGrade">Grade: —</div>
+      <div class="r-date"  id="rDate"></div>
+      <div class="r-progress-track">
+        <div class="r-progress-fill" id="rProgressFill"></div>
+      </div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-val" id="rCorrect">0</div><div class="stat-lbl">Correct</div></div>
+      <div class="stat-card"><div class="stat-val" id="rWrong">0</div><div class="stat-lbl">Incorrect</div></div>
+      <div class="stat-card"><div class="stat-val" id="rPct">0%</div><div class="stat-lbl">Percentage</div></div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-hd">Performance by Section</div>
+      <div id="analysisContainer"></div>
+    </div>
+
+    <div class="answers-wrap">
+      <div class="section-hd">Answer Review</div>
+      <div class="answers-grid" id="answersGrid"></div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-action primary"   onclick="retakeExam()">Retake Exam</button>
+      <button class="btn-action secondary" onclick="downloadCert()">Download Certificate</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ══════════════════════════════════════════
+   QUESTION BANK  (50 questions)
+══════════════════════════════════════════ */
+const questions = [
+  // Section 1 — Network Fundamentals (10 Qs)
+  { s:1, q:"What does OSI stand for?",                                          o:["Open Systems Interconnection","Open Source Interface","Optical Signal Integration","Online Systems Infrastructure"], a:0 },
+  { s:1, q:"How many layers does the OSI model have?",                          o:["5","6","7","8"],                                                                                                    a:2 },
+  { s:1, q:"Which layer of the OSI model is responsible for routing packets?",  o:["Data Link","Network","Transport","Session"],                                                                        a:1 },
+  { s:1, q:"What does IP stand for?",                                           o:["Internet Protocol","Internal Process","Interface Port","Input Packet"],                                             a:0 },
+  { s:1, q:"Which device connects multiple networks together?",                 o:["Switch","Hub","Router","Repeater"],                                                                                 a:2 },
+  { s:1, q:"What is the purpose of the MAC address?",                           o:["Identify a network","Identify a device on the same network","Assign an IP address","Encrypt data"],                a:1 },
+  { s:1, q:"Which transmission medium offers the highest bandwidth?",           o:["Twisted pair","Coaxial cable","Fiber optic","Wireless"],                                                            a:2 },
+  { s:1, q:"What does DNS stand for?",                                          o:["Data Network Service","Domain Name System","Dynamic Node Setup","Digital Network Switch"],                          a:1 },
+  { s:1, q:"Which protocol assigns IP addresses automatically?",                o:["DNS","FTP","DHCP","ARP"],                                                                                           a:2 },
+  { s:1, q:"What is the default subnet mask for a Class C network?",            o:["255.0.0.0","255.255.0.0","255.255.255.0","255.255.255.255"],                                                       a:2 },
+
+  // Section 2 — Protocols & Addressing (20 Qs)
+  { s:2, q:"Which port does HTTP use by default?",                              o:["21","25","80","443"],                                                                                               a:2 },
+  { s:2, q:"Which port does HTTPS use?",                                        o:["80","443","8080","8443"],                                                                                           a:1 },
+  { s:2, q:"What is the size of an IPv4 address?",                              o:["16 bits","32 bits","64 bits","128 bits"],                                                                           a:1 },
+  { s:2, q:"What is the size of an IPv6 address?",                              o:["32 bits","64 bits","128 bits","256 bits"],                                                                          a:2 },
+  { s:2, q:"Which protocol is used to send email?",                             o:["FTP","SMTP","POP3","HTTP"],                                                                                         a:1 },
+  { s:2, q:"Which protocol translates IP addresses to MAC addresses?",         o:["DNS","ARP","RARP","DHCP"],                                                                                          a:1 },
+  { s:2, q:"TCP is described as a _____ protocol.",                             o:["Connectionless","Unreliable","Connection-oriented","Stateless"],                                                    a:2 },
+  { s:2, q:"UDP is best suited for which type of application?",                 o:["File transfer","Email delivery","Live video streaming","Database queries"],                                          a:2 },
+  { s:2, q:"Which layer handles end-to-end communication in the OSI model?",   o:["Network","Session","Transport","Application"],                                                                       a:2 },
+  { s:2, q:"What is the loopback IP address?",                                  o:["0.0.0.0","127.0.0.1","192.168.0.1","255.255.255.255"],                                                             a:1 },
+  { s:2, q:"What does NAT stand for?",                                          o:["Network Address Translation","Node Assignment Table","Network Activation Tool","Natural Addressing Technology"],    a:0 },
+  { s:2, q:"Which protocol is used for secure remote login?",                   o:["Telnet","FTP","SSH","SNMP"],                                                                                        a:2 },
+  { s:2, q:"What is the broadcast address for the network 192.168.1.0/24?",    o:["192.168.1.0","192.168.1.1","192.168.1.254","192.168.1.255"],                                                       a:3 },
+  { s:2, q:"Which protocol does a router use to exchange routing information?", o:["ARP","ICMP","OSPF","PPP"],                                                                                          a:2 },
+  { s:2, q:"ICMP is used primarily for:",                                       o:["File transfers","Error reporting and diagnostics","Encrypting traffic","Assigning IP addresses"],                   a:1 },
+  { s:2, q:"How many host addresses are available in a /24 subnet?",            o:["254","255","256","512"],                                                                                            a:0 },
+  { s:2, q:"Which protocol is used to retrieve email from a server?",           o:["SMTP","HTTP","IMAP","FTP"],                                                                                         a:2 },
+  { s:2, q:"What does TTL stand for in networking?",                            o:["Time To Live","Transfer Total Length","Transmission Trigger Level","Type Tag Label"],                               a:0 },
+  { s:2, q:"Which of the following is a private IP address?",                   o:["8.8.8.8","172.16.0.1","200.100.50.25","1.1.1.1"],                                                                  a:1 },
+  { s:2, q:"In the TCP three-way handshake, which packet is sent first?",       o:["ACK","SYN","SYN-ACK","FIN"],                                                                                       a:1 },
+
+  // Section 3 — Network Security & Architecture (20 Qs)
+  { s:3, q:"What does a firewall primarily do?",                                o:["Speed up the network","Translate domain names","Filter network traffic","Assign IP addresses"],                     a:2 },
+  { s:3, q:"What type of attack floods a server with traffic to make it unavailable?", o:["Phishing","Man-in-the-middle","DoS / DDoS","SQL Injection"],                                                a:2 },
+  { s:3, q:"Which topology connects every device to a central switch or hub?",  o:["Bus","Ring","Star","Mesh"],                                                                                         a:2 },
+  { s:3, q:"In a mesh topology, how many links does a network of 5 nodes need (full mesh)?", o:["5","8","10","15"],                                                                                    a:2 },
+  { s:3, q:"What does VPN stand for?",                                          o:["Virtual Private Network","Visual Protocol Node","Variable Packet Network","Verified Port Number"],                  a:0 },
+  { s:3, q:"Which encryption protocol is used by WPA2 Wi-Fi security?",        o:["DES","RC4","AES","MD5"],                                                                                            a:2 },
+  { s:3, q:"What is a DMZ in network security?",                                o:["A wireless frequency band","A demilitarised zone between internal and external networks","A dynamic multicast zone","A type of VPN tunnel"], a:1 },
+  { s:3, q:"Which attack intercepts communication between two parties?",        o:["Brute force","Phishing","Man-in-the-middle","Replay attack"],                                                       a:2 },
+  { s:3, q:"What does SSL/TLS provide?",                                        o:["Faster routing","Encrypted communication","IP address management","Network monitoring"],                            a:1 },
+  { s:3, q:"Which device operates at Layer 2 of the OSI model?",               o:["Router","Switch","Firewall","Gateway"],                                                                             a:1 },
+  { s:3, q:"What is the purpose of VLAN?",                                      o:["Increase physical network speed","Logically segment a network","Assign public IP addresses","Route between networks"], a:1 },
+  { s:3, q:"Which protocol is used to monitor and manage network devices?",     o:["FTP","SNMP","SMTP","Telnet"],                                                                                       a:1 },
+  { s:3, q:"What does QoS stand for in networking?",                            o:["Quality of Service","Queue of Signals","Quick Output System","Quantity of Streams"],                               a:0 },
+  { s:3, q:"Which wireless standard operates on both 2.4 GHz and 5 GHz bands?",o:["802.11b","802.11g","802.11n","802.11a"],                                                                           a:2 },
+  { s:3, q:"What is a rogue access point?",                                     o:["An authorised corporate AP","An unauthorised AP installed on a network","A broken AP","A VPN endpoint"],           a:1 },
+  { s:3, q:"Which of the following best describes a subnet mask?",              o:["The IP of the default gateway","A value that identifies the network and host portions of an IP","The MAC address range","The DNS server IP"], a:1 },
+  { s:3, q:"What type of cable is used to directly connect two computers without a switch?", o:["Straight-through","Rollover","Crossover","Coaxial"],                                                  a:2 },
+  { s:3, q:"In CSMA/CD, what happens when a collision is detected?",            o:["Packets are dropped silently","All devices stop and retransmit after a random back-off time","The switch reroutes traffic","The router assigns new IPs"], a:1 },
+  { s:3, q:"Which routing protocol uses the Bellman-Ford algorithm?",           o:["OSPF","BGP","RIP","EIGRP"],                                                                                         a:2 },
+  { s:3, q:"What does the acronym CIDR stand for?",                             o:["Classless Inter-Domain Routing","Common IP Data Range","Central Internet Domain Registry","Controlled Internal Data Route"], a:0 },
+];
+
+const sectionNames = {
+  1: "Section 1 — Network Fundamentals",
+  2: "Section 2 — Protocols & Addressing",
+  3: "Section 3 — Security & Architecture",
+};
+
+let studentName = '';
+let studentId   = '';
+let currentQ    = 0;
+let answers     = new Array(questions.length).fill(-1);
+let timerInterval = null;
+let timeLeft    = 60 * 60;
+
+/* ── helpers ── */
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+/* ── start ── */
+function startExam() {
+  const n  = document.getElementById('nameInput').value.trim();
+  const id = document.getElementById('idInput').value.trim();
+  if (!n || !id) { alert('Please fill in your name and student ID.'); return; }
+  studentName = n;
+  studentId   = id;
+  document.getElementById('examStudentName').textContent = studentName;
+  currentQ = 0;
+  answers  = new Array(questions.length).fill(-1);
+  timeLeft = 60 * 60;
+  buildDots();
+  renderQuestion();
+  startTimer();
+  show('examScreen');
+}
+
+/* ── timer ── */
+function startTimer() {
+  clearInterval(timerInterval);
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    const m = Math.floor(timeLeft / 60);
+    const s = timeLeft % 60;
+    const el = document.getElementById('timer');
+    el.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    el.className = 'timer' + (timeLeft < 300 ? ' danger' : timeLeft < 600 ? ' warning' : '');
+    if (timeLeft <= 0) { clearInterval(timerInterval); calculateResult(); }
+  }, 1000);
+}
+
+/* ── dots ── */
+function buildDots() {
+  const c = document.getElementById('questionDots');
+  c.innerHTML = '';
+  questions.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'q-dot' + (i === 0 ? ' current' : '');
+    d.textContent = i + 1;
+    d.onclick = () => { currentQ = i; renderQuestion(); };
+    c.appendChild(d);
+  });
+}
+function updateDots() {
+  document.querySelectorAll('.q-dot').forEach((d, i) => {
+    d.className = 'q-dot' + (answers[i] !== -1 ? ' answered' : '') + (i === currentQ ? ' current' : '');
+  });
+}
+
+/* ── render ── */
+function renderQuestion() {
+  const q = questions[currentQ];
+  document.getElementById('qNumber').textContent = `QUESTION ${currentQ + 1} OF ${questions.length}`;
+  document.getElementById('qText').textContent   = q.q;
+  document.getElementById('progressLabel').textContent  = `Question ${currentQ + 1} of ${questions.length}`;
+  document.getElementById('answeredLabel').textContent  = `${answers.filter(a => a !== -1).length} answered`;
+  document.getElementById('progressBar').style.width = `${((currentQ + 1) / questions.length) * 100}%`;
+  document.getElementById('nextBtn').textContent = currentQ === questions.length - 1 ? 'Submit Exam' : 'Next →';
+
+  const con = document.getElementById('optionsContainer');
+  con.innerHTML = '';
+  q.o.forEach((opt, i) => {
+    const div = document.createElement('div');
+    div.className = 'option' + (answers[currentQ] === i ? ' selected' : '');
+    div.innerHTML = `<div class="option-letter">${'ABCD'[i]}</div><span>${opt}</span>`;
+    div.onclick = () => {
+      answers[currentQ] = i;
+      renderQuestion();
+    };
+    con.appendChild(div);
+  });
+  updateDots();
+}
+
+/* ── navigation ── */
+function prevQuestion() {
+  if (currentQ > 0) { currentQ--; renderQuestion(); }
+}
+function nextOrSubmit() {
+  if (currentQ < questions.length - 1) { currentQ++; renderQuestion(); }
+  else {
+    const unanswered = answers.filter(a => a === -1).length;
+    if (unanswered > 0) {
+      if (!confirm(`You have ${unanswered} unanswered question(s). Submit anyway?`)) return;
+    }
+    clearInterval(timerInterval);
+    calculateResult();
+  }
+}
+
+/* ── calculate ── */
+function getGrade(pct) {
+  if (pct >= 90) return 'A+';
+  if (pct >= 80) return 'A';
+  if (pct >= 70) return 'B';
+  if (pct >= 60) return 'C';
+  if (pct >= 50) return 'D';
+  return 'F';
+}
+
+function calculateResult() {
+  let score = 0;
+  questions.forEach((q, i) => { if (answers[i] === q.a) score++; });
+
+  const total  = questions.length;
+  const pct    = Math.round((score / total) * 100);
+  const wrong  = total - score;
+  const grade  = getGrade(pct);
+  const passed = pct >= 50;
+
+  // Hero card
+  document.getElementById('rIcon').textContent  = passed ? '🎉' : '❌';
+  document.getElementById('rName').textContent  = studentName;
+  document.getElementById('rScore').textContent = `${score}/${total}`;
+  document.getElementById('rGrade').textContent = `Grade: ${grade}`;
+  document.getElementById('rDate').textContent  = 'Issued: ' + new Date().toLocaleDateString('en-GB', { day:'numeric', month:'long', year:'numeric' });
+  document.getElementById('resultHero').style.background = passed ? '' : 'var(--red-card)';
+  document.getElementById('resultHero').style.borderColor = passed ? '' : 'var(--red-bord)';
+
+  // Stats
+  document.getElementById('rCorrect').textContent = score;
+  document.getElementById('rWrong').textContent   = wrong;
+  document.getElementById('rPct').textContent     = pct + '%';
+
+  // Progress bar
+  setTimeout(() => {
+    const fill = document.getElementById('rProgressFill');
+    fill.style.background = passed ? 'var(--bright)' : 'var(--red-acc)';
+    fill.style.width = pct + '%';
+  }, 200);
+
+  // Section analysis
+  const sections = {};
+  questions.forEach((q, i) => {
+    if (!sections[q.s]) sections[q.s] = { total: 0, correct: 0 };
+    sections[q.s].total++;
+    if (answers[i] === q.a) sections[q.s].correct++;
+  });
+  const ac = document.getElementById('analysisContainer');
+  ac.innerHTML = '';
+  Object.entries(sections).forEach(([s, data]) => {
+    const sp = Math.round((data.correct / data.total) * 100);
+    const div = document.createElement('div');
+    div.className = 'a-item';
+    div.innerHTML = `
+      <div class="a-top">
+        <span class="a-name">${sectionNames[s]}</span>
+        <span class="a-score">${data.correct} / ${data.total}</span>
+      </div>
+      <div class="a-track"><div class="a-fill" data-w="${sp}"></div></div>
+    `;
+    ac.appendChild(div);
+  });
+  setTimeout(() => {
+    document.querySelectorAll('.a-fill').forEach(el => { el.style.width = el.dataset.w + '%'; });
+  }, 300);
+
+  // Answer grid
+  const grid = document.getElementById('answersGrid');
+  grid.innerHTML = '';
+  questions.forEach((q, i) => {
+    const dot = document.createElement('div');
+    dot.className = 'ans-dot ' + (answers[i] === q.a ? 'correct' : 'wrong');
+    dot.textContent = i + 1;
+    dot.title = answers[i] === q.a ? 'Correct' : `Wrong — correct: ${q.o[q.a]}`;
+    grid.appendChild(dot);
+  });
+
+  show('resultScreen');
+}
+
+/* ── retake ── */
+function retakeExam() {
+  clearInterval(timerInterval);
+  document.getElementById('nameInput').value = '';
+  document.getElementById('idInput').value   = '';
+  show('loginScreen');
+}
+
+/* ── download certificate as PDF ── */
+function downloadCert() {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+  const W = 297, H = 210;
+
+  // ── Background ──
+  doc.setFillColor(1, 15, 30);          // --bg
+  doc.rect(0, 0, W, H, 'F');
+
+  // ── Outer border frame ──
+  doc.setDrawColor(26, 111, 191);       // --accent
+  doc.setLineWidth(1.2);
+  doc.rect(10, 10, W - 20, H - 20);
+  doc.setDrawColor(55, 138, 221);       // --bright
+  doc.setLineWidth(0.4);
+  doc.rect(13, 13, W - 26, H - 26);
+
+  // ── Corner accents ──
+  const corners = [[14,14],[W-14,14],[14,H-14],[W-14,H-14]];
+  corners.forEach(([cx,cy]) => {
+    doc.setFillColor(26, 111, 191);
+    doc.circle(cx, cy, 3, 'F');
+  });
+
+  // ── Top decorative band ──
+  doc.setFillColor(4, 37, 72);          // --card
+  doc.rect(14, 14, W - 28, 28, 'F');
+
+  // ── Header title ──
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(11);
+  doc.setTextColor(133, 183, 235);      // --muted
+  doc.text('NETEXAM — COMPUTER NETWORKS EXAMINATION SYSTEM', W / 2, 24, { align: 'center' });
+  doc.setFontSize(8);
+  doc.setTextColor(74, 123, 170);       // --dim
+  doc.text('OFFICIAL CERTIFICATE OF COMPLETION', W / 2, 33, { align: 'center' });
+
+  // ── Main heading ──
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(28);
+  doc.setTextColor(230, 241, 251);      // --text
+  doc.text('Certificate of Achievement', W / 2, 68, { align: 'center' });
+
+  // ── "This certifies that" ──
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(11);
+  doc.setTextColor(133, 183, 235);
+  doc.text('This is to certify that', W / 2, 82, { align: 'center' });
+
+  // ── Student name ──
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(26);
+  doc.setTextColor(55, 138, 221);       // --bright
+  doc.text(studentName, W / 2, 100, { align: 'center' });
+
+  // ── Underline below name ──
+  const nameWidth = doc.getTextWidth(studentName);
+  doc.setDrawColor(55, 138, 221);
+  doc.setLineWidth(0.5);
+  doc.line(W/2 - nameWidth/2, 104, W/2 + nameWidth/2, 104);
+
+  // ── Body text ──
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(11);
+  doc.setTextColor(133, 183, 235);
+  doc.text('has successfully completed the Computer Networks examination', W / 2, 116, { align: 'center' });
+
+  // ── Score & Grade box ──
+  const score  = parseInt(document.getElementById('rScore').textContent);
+  const grade  = document.getElementById('rGrade').textContent.replace('Grade: ', '');
+  const pct    = document.getElementById('rPct').textContent;
+  const passed = grade !== 'F';
+
+  // score pill
+  doc.setFillColor(4, 37, 72);
+  doc.roundedRect(W/2 - 70, 124, 60, 26, 4, 4, 'F');
+  doc.setDrawColor(26, 111, 191);
+  doc.setLineWidth(0.5);
+  doc.roundedRect(W/2 - 70, 124, 60, 26, 4, 4, 'S');
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(18);
+  doc.setTextColor(55, 138, 221);
+  doc.text(document.getElementById('rScore').textContent, W/2 - 40, 138, { align: 'center' });
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(8);
+  doc.setTextColor(74, 123, 170);
+  doc.text('SCORE', W/2 - 40, 144, { align: 'center' });
+
+  // grade pill
+  doc.setFillColor(passed ? 4 : 26, passed ? 37 : 5, passed ? 72 : 5);
+  doc.roundedRect(W/2 + 10, 124, 60, 26, 4, 4, 'F');
+  doc.setDrawColor(passed ? 26 : 92, passed ? 111 : 21, passed ? 191 : 21);
+  doc.roundedRect(W/2 + 10, 124, 60, 26, 4, 4, 'S');
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(18);
+  doc.setTextColor(passed ? 55 : 192, passed ? 138 : 48, passed ? 221 : 48);
+  doc.text(grade, W/2 + 40, 138, { align: 'center' });
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(8);
+  doc.setTextColor(74, 123, 170);
+  doc.text('GRADE', W/2 + 40, 144, { align: 'center' });
+
+  // pct pill
+  doc.setFillColor(4, 37, 72);
+  doc.roundedRect(W/2 - 150, 124, 60, 26, 4, 4, 'F');
+  doc.setDrawColor(26, 111, 191);
+  doc.roundedRect(W/2 - 150, 124, 60, 26, 4, 4, 'S');
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(18);
+  doc.setTextColor(55, 138, 221);
+  doc.text(pct, W/2 - 120, 138, { align: 'center' });
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(8);
+  doc.setTextColor(74, 123, 170);
+  doc.text('PERCENTAGE', W/2 - 120, 144, { align: 'center' });
+
+  // ── Status banner ──
+  const bannerColor = passed ? [4,55,28] : [40,5,5];
+  const bannerBorder = passed ? [30,120,50] : [120,30,30];
+  const bannerText  = passed ? [90,200,100] : [240,120,120];
+  doc.setFillColor(...bannerColor);
+  doc.roundedRect(W/2 - 40, 157, 80, 14, 3, 3, 'F');
+  doc.setDrawColor(...bannerBorder);
+  doc.roundedRect(W/2 - 40, 157, 80, 14, 3, 3, 'S');
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(11);
+  doc.setTextColor(...bannerText);
+  doc.text(passed ? 'PASSED' : 'NOT PASSED', W / 2, 166.5, { align: 'center' });
+
+  // ── Footer ──
+  doc.setFillColor(4, 37, 72);
+  doc.rect(14, H - 28, W - 28, 14, 'F');
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(8);
+  doc.setTextColor(74, 123, 170);
+  const dateStr = new Date().toLocaleDateString('en-GB', { day:'numeric', month:'long', year:'numeric' });
+  doc.text(`Issued: ${dateStr}`, 22, H - 19);
+  doc.text(`Student ID: ${studentId}`, W/2, H - 19, { align: 'center' });
+  doc.text('NetExam — Computer Networks Examination System', W - 22, H - 19, { align: 'right' });
+
+  doc.save(`Certificate_${studentName.replace(/ /g,'_')}.pdf`);
+}
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</body>
+</html>
